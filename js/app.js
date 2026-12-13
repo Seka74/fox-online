@@ -173,7 +173,7 @@
           </div>
           <div class="srv-foot">
             <div class="srv-meta">
-              <span class="srv-fee">${s.fee > 0 ? `<span class="num">${s.fee}</span> ج.م رسوم خدمة` : 'حسب الباقة المختارة'}</span>
+              <span class="srv-fee">${s.fee > 0 ? `<span class="num">${s.fee}</span> ج.م (شامل كل الرسوم)` : 'حسب الباقة / الفاتورة'}</span>
               <span>مدة التنفيذ: ${esc(s.duration)}</span>
             </div>
             <button type="button" class="btn btn-primary" onclick="openServiceModal('${s.id}')">
@@ -464,7 +464,7 @@
         </div>
 
         <div class="step-box">
-          <div class="step-title"><span class="step-num">2</span> اختر طريقة التحويل (${s.fee > 0 ? `<span class="num">${s.fee}</span> ج.م رسوم الخدمة` : 'قيمة الباقة المختارة'}) وارفع الإيصال</div>
+          <div class="step-title"><span class="step-num">2</span> اختر طريقة التحويل (${s.fee > 0 ? `المطلوب تحويله: <span class="num">${s.fee}</span> ج.م شامل كل الرسوم` : 'قيمة الباقة أو الفاتورة المختارة'}) وارفع الإيصال</div>
           <div class="pay-methods-grid">
             <div class="pay-card" id="pay-card-voda" onclick="selectPaymentMethod('vodafone_cash')">
               <button type="button" class="btn-vodafone" onclick="triggerVodafoneCash(event)">
@@ -648,7 +648,7 @@
     pollQueue();
     const payLabel = selectedPayment === 'vodafone_cash' ? 'فودافون كاش (01055376782)' : 'إنستاباي (InstaPay)';
     const detailsText = Object.entries(formData).map(([k, v]) => `• ${k}: ${v}`).join('\n');
-    const waMsg = `طلب خدمة جديد من FOX Online 🦊\n\nرقم الطلب: ${data.order_code}\nرقم الدور في الطابور: #${data.queuePosition}\nالخدمة: ${currentService.name}\nرسوم الخدمة: ${currentService.fee} ج.م\nرقم واتساب العميل: ${waVal}\nطريقة التحويل: ${payLabel}\n\nالبيانات الكاملة:\n${detailsText}\n\nرابط صورة إيصال التحويل:\n${data.receiptUrl}`;
+    const waMsg = `طلب خدمة جديد من FOX Online 🦊\n\nرقم الطلب: ${data.order_code}\nرقم الدور في الطابور: #${data.queuePosition}\nالخدمة: ${currentService.name}\nالإجمالي (شامل الرسوم): ${currentService.fee > 0 ? currentService.fee + ' ج.م' : 'حسب الباقة'}\nرقم واتساب العميل: ${waVal}\nطريقة التحويل: ${payLabel}\n\nالبيانات الكاملة:\n${detailsText}\n\nرابط صورة إيصال التحويل:\n${data.receiptUrl}`;
     const waUrl = `https://wa.me/${CFG.whatsappIntl}?text=${encodeURIComponent(waMsg)}`;
 
     document.getElementById('m-body').innerHTML = `
