@@ -117,6 +117,25 @@
     renderServices();
   };
 
+  function getServicePoster(s) {
+    const MAP = {
+      military:      { bg: 'linear-gradient(135deg,#1e293b 0%,#0f172a 60%,#431407 100%)', accent: '#EA580C', label: 'التجنيد والتعبئة', svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M32 6L52 14V30C52 44 43 53 32 58C21 53 12 44 12 30V14L32 6Z" stroke="#EA580C" stroke-width="2.5" fill="rgba(234,88,12,0.14)"/><path d="M24 31L30 37L41 25" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+      digital_egypt: { bg: 'linear-gradient(135deg,#0f172a 0%,#134e4a 100%)', accent: '#0D9488', label: 'مصر الرقمية', svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect x="14" y="10" width="36" height="44" rx="5" stroke="#2DD4BF" stroke-width="2.5" fill="rgba(13,148,136,0.16)"/><line x1="22" y1="22" x2="42" y2="22" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/><line x1="22" y1="31" x2="42" y2="31" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="43" r="5" stroke="#EA580C" stroke-width="2.5"/></svg>` },
+      moi_traffic:   { bg: 'linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%)', accent: '#3B82F6', label: 'المرور والداخلية', svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect x="10" y="24" width="44" height="22" rx="6" stroke="#60A5FA" stroke-width="2.5" fill="rgba(59,130,246,0.15)"/><path d="M18 24L23 14H41L46 24" stroke="#F8FAFC" stroke-width="2.5"/><circle cx="20" cy="46" r="4" fill="#EA580C"/><circle cx="44" cy="46" r="4" fill="#EA580C"/></svg>` },
+      student:       { bg: 'linear-gradient(135deg,#1e1b4b 0%,#312e81 100%)', accent: '#818CF8', label: 'الخدمات الطلابية', svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M32 12L56 24L32 36L8 24L32 12Z" stroke="#A5B4FC" stroke-width="2.5" fill="rgba(129,140,248,0.18)"/><path d="M18 30V44C18 44 24 50 32 50C40 50 46 44 46 44V30" stroke="#F8FAFC" stroke-width="2.5"/><line x1="52" y1="26" x2="52" y2="42" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/></svg>` },
+      bills:         { bg: 'linear-gradient(135deg,#0f172a 0%,#065f46 100%)', accent: '#10B981', label: 'الفواتير والتذاكر', svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect x="10" y="16" width="44" height="32" rx="6" stroke="#34D399" stroke-width="2.5" fill="rgba(16,185,129,0.16)"/><line x1="10" y1="26" x2="54" y2="26" stroke="#F8FAFC" stroke-width="2.5"/><rect x="18" y="34" width="14" height="6" rx="2" fill="#EA580C"/></svg>` },
+      games:         { bg: 'linear-gradient(135deg,#1e1b4b 0%,#581c87 65%,#7c2d12 100%)', accent: '#F97316', label: 'شحن الألعاب', svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect x="8" y="20" width="48" height="26" rx="13" stroke="#FB923C" stroke-width="2.5" fill="rgba(249,115,22,0.16)"/><line x1="22" y1="28" x2="22" y2="38" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/><line x1="17" y1="33" x2="27" y2="33" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/><circle cx="42" cy="30" r="2.5" fill="#34D399"/><circle cx="47" cy="35" r="2.5" fill="#F97316"/></svg>` },
+    };
+    const cfg = MAP[s.category] || MAP.digital_egypt;
+    return `<div class="srv-poster" style="background:${cfg.bg};">
+      <div>
+        <span class="srv-poster-tag">${esc(cfg.label)}</span>
+        <div style="font-size:11px;color:#CBD5E1;margin-top:6px;font-weight:700;">FOX Online Verified</div>
+      </div>
+      <div style="opacity:0.95;">${cfg.svg}</div>
+    </div>`;
+  }
+
   window.renderServices = function () {
     const q = (document.getElementById('global-search')?.value || '').trim().toLowerCase();
     const list = SERVICES.filter(s => {
@@ -136,27 +155,32 @@
       const qBadge = qc > 0
         ? `<span class="srv-q-badge waiting">في الطابور: <span class="num">${qc}</span> قبلك</span>`
         : `<span class="srv-q-badge">تنفيذ فوري</span>`;
+      const noteHtml = s.online_note ? `<div class="srv-online-note">⚠️ ${esc(s.online_note)}</div>` : '';
       return `
       <article class="srv-card">
-        <div class="srv-top-row">
-          <div class="srv-dept"><i data-lucide="folder-check" width="13" height="13"></i> ${esc(s.dept_label)}</div>
-          ${qBadge}
-        </div>
-        <h3>${esc(s.name)}</h3>
-        <p class="srv-desc">${esc(s.summary)}</p>
-        <div class="srv-reqs">
-          <strong>المتطلبات الإلزامية:</strong>
-          <ul>${(s.requirements || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-        </div>
-        <div class="srv-foot">
-          <div class="srv-meta">
-            <span class="srv-fee">${s.fee > 0 ? `<span class="num">${s.fee}</span> ج.م رسوم خدمة` : 'حسب الباقة المختارة'}</span>
-            <span>مدة التنفيذ: ${esc(s.duration)}</span>
+        ${getServicePoster(s)}
+        <div class="srv-body">
+          <div class="srv-top-row">
+            <div class="srv-dept"><i data-lucide="folder-check" width="13" height="13"></i> ${esc(s.dept_label)}</div>
+            ${qBadge}
           </div>
-          <button type="button" class="btn btn-primary" onclick="openServiceModal('${s.id}')">
-            <span>اطلب الخدمة</span>
-            <i data-lucide="arrow-left" width="15" height="15"></i>
-          </button>
+          <h3>${esc(s.name)}</h3>
+          <p class="srv-desc">${esc(s.summary)}</p>
+          ${noteHtml}
+          <div class="srv-reqs">
+            <strong>المتطلبات الإلزامية:</strong>
+            <ul>${(s.requirements || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+          </div>
+          <div class="srv-foot">
+            <div class="srv-meta">
+              <span class="srv-fee">${s.fee > 0 ? `<span class="num">${s.fee}</span> ج.م رسوم خدمة` : 'حسب الباقة المختارة'}</span>
+              <span>مدة التنفيذ: ${esc(s.duration)}</span>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openServiceModal('${s.id}')">
+              <span>اطلب الخدمة</span>
+              <i data-lucide="arrow-left" width="15" height="15"></i>
+            </button>
+          </div>
         </div>
       </article>`;
     }).join('');
@@ -216,20 +240,23 @@
 
       ${AUTH_MODE === 'google' ? `
         <form onsubmit="submitGoogleAuth(event)">
-          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">أدخل بريدك الإلكتروني في جوجل ورقم الواتساب الخاص بك لإرسال تحديثات طلباتك عليه:</p>
           <div class="field" style="margin-bottom:10px;">
             <label>الاسم بالكامل<span class="req-star">*</span></label>
             <input id="g-name" type="text" required placeholder="مثال: أحمد محمد">
           </div>
           <div class="field" style="margin-bottom:10px;">
-            <label>بريد جوجل (Gmail)<span class="req-star">*</span></label>
+            <label>البريد الإلكتروني (Gmail)<span class="req-star">*</span></label>
             <input id="g-email" type="email" required placeholder="name@gmail.com">
           </div>
-          <div class="field" style="margin-bottom:14px;">
+          <div class="field" style="margin-bottom:10px;">
             <label>رقم الموبايل (يفضل عليه واتساب)<span class="req-star">*</span></label>
             <input id="g-phone" type="tel" maxlength="11" class="num" required placeholder="01xxxxxxxxx">
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">متابعة بحساب جوجل</button>
+          <div class="field" style="margin-bottom:14px;">
+            <label>كلمة مرور حسابك على FOX Online<span class="req-star">*</span></label>
+            <input id="g-pass" type="password" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">تسجيل الدخول والمتابعة</button>
         </form>
       ` : AUTH_MODE === 'login' ? `
         <form onsubmit="submitPhoneLogin(event)">
@@ -304,8 +331,9 @@
     const name = document.getElementById('g-name').value.trim();
     const email = document.getElementById('g-email').value.trim();
     const phone = toEnDigits(document.getElementById('g-phone').value.trim());
-    const { ok, data } = await api('/api/auth/google', { method: 'POST', body: JSON.stringify({ name, email, phone }) });
-    if (!ok || !data.ok) return showAuthErr(data.error || data.message || 'تعذر الدخول بحساب جوجل');
+    const password = document.getElementById('g-pass').value.trim();
+    const { ok, data } = await api('/api/auth/google', { method: 'POST', body: JSON.stringify({ name, email, phone, password }) });
+    if (!ok || !data.ok) return showAuthErr(data.error || data.message || 'تعذر تسجيل الدخول');
     AUTH_TOKEN = data.token;
     CURRENT_USER = data.user;
     localStorage.setItem('fox_online_token', AUTH_TOKEN);
@@ -338,7 +366,7 @@
   window.closeMyOrdersModal = function () { document.getElementById('myorders-modal').classList.remove('open'); };
 
   // ===== IMAGE COMPRESSION & SERVICE ORDER MODAL =====
-  function compressImage(file, maxW = 1100, quality = 0.78) {
+  function compressImage(file, maxW = 900, quality = 0.70) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error('تعذر قراءة الصورة'));
@@ -369,12 +397,18 @@
         ${(f.options || []).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}
       </select>`;
     } else if (f.type === 'textarea') {
-      control = `<textarea id="f-${f.id}" rows="2" placeholder="${esc(f.placeholder || '')}" ${f.required ? 'required' : ''}></textarea>`;
+      const isAddr = f.id.includes('address');
+      control = `<textarea id="f-${f.id}" rows="2" placeholder="${esc(f.placeholder || '')}" ${f.required ? 'required' : ''}></textarea>` +
+        (isAddr ? `<button type="button" class="btn-cam" style="margin-top:6px;align-self:flex-start;" onclick="fillGpsAddress('f-${f.id}', this)"><i data-lucide="map-pin" width="14" height="14"></i> تحديد موقعي الحالي تلقائياً</button>` : '');
     } else if (f.type === 'file') {
       control = `
         <input type="file" id="f-${f.id}" accept="image/*" style="display:none;" onchange="handleAttachmentUpload('${f.id}', this)">
+        <input type="file" id="fcam-${f.id}" accept="image/*" capture="environment" style="display:none;" onchange="handleAttachmentUpload('${f.id}', this)">
         <div class="upload-zone" id="att-zone-${f.id}" onclick="document.getElementById('f-${f.id}').click()">
           <div id="att-label-${f.id}" style="font-size:13px;font-weight:700;">اضغط لرفع الصورة المطلوبة (${esc(f.label)})</div>
+          <div class="cam-row">
+            <button type="button" class="btn-cam" onclick="event.stopPropagation();document.getElementById('fcam-${f.id}').click()"><i data-lucide="camera" width="14" height="14"></i> تصوير بالكاميرا مباشرة</button>
+          </div>
           <img id="att-prev-${f.id}" class="upload-preview" alt="معاينة">
         </div>`;
     } else if (f.type === 'national_id') {
@@ -459,9 +493,13 @@
           <div class="field full" id="wrap-receipt">
             <label>صورة إيصال التحويل (فودافون كاش أو إنستاباي)<span class="req-star">*</span></label>
             <input type="file" id="receipt-file" accept="image/*" style="display:none;" onchange="handleReceiptUpload(this)">
+            <input type="file" id="receipt-cam" accept="image/*" capture="environment" style="display:none;" onchange="handleReceiptUpload(this)">
             <div class="upload-zone" id="receipt-zone" onclick="document.getElementById('receipt-file').click()">
               <div id="receipt-label" style="font-size:13.5px;font-weight:800;">اضغط هنا لرفع صورة / سكرين شوت إيصال التحويل (إلزامي)</div>
               <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">أياً كانت طريقة التحويل، ارفع صورة الإيصال هنا لتأكيد الطلب</div>
+              <div class="cam-row">
+                <button type="button" class="btn-cam" onclick="event.stopPropagation();document.getElementById('receipt-cam').click()"><i data-lucide="camera" width="14" height="14"></i> تصوير الإيصال بالكاميرا</button>
+              </div>
               <img id="receipt-preview" class="upload-preview" alt="معاينة الإيصال">
             </div>
             <span class="field-err" id="err-receipt">لا يمكن إرسال الطلب بدون رفع صورة إيصال التحويل!</span>
@@ -652,8 +690,25 @@
     `;
   };
 
+  window.fillGpsAddress = function (inputId, btn) {
+    if (!navigator.geolocation) return alert('المتصفح لا يدعم تحديد الموقع');
+    const old = btn.innerHTML;
+    btn.textContent = 'جاري تحديد موقعك...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(5), lng = pos.coords.longitude.toFixed(5);
+        const inp = document.getElementById(inputId);
+        if (inp) inp.value = (inp.value ? inp.value + ' — ' : '') + `موقع الخريطة: https://maps.google.com/?q=${lat},${lng}`;
+        btn.innerHTML = old;
+      },
+      () => { alert('لم يتم السماح بتحديد الموقع — يمكنك كتابة العنوان يدوياً'); btn.innerHTML = old; },
+      { timeout: 10000 }
+    );
+  };
+
   // Boot
   loadCurrentUser();
   loadServicesAndQueue();
-  setInterval(pollQueue, 8000);
+  if (typeof window.FOX_LOG_VISIT === 'function') window.FOX_LOG_VISIT();
+  setInterval(pollQueue, 12000);
 })();
