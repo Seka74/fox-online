@@ -415,6 +415,22 @@
       control = `<input type="text" id="f-${f.id}" inputmode="numeric" maxlength="14" class="num" placeholder="${esc(f.placeholder || '14 رقم')}" ${f.required ? 'required' : ''}>`;
     } else if (f.type === 'phone') {
       control = `<input type="tel" id="f-${f.id}" inputmode="numeric" maxlength="11" class="num" placeholder="${esc(f.placeholder || '01xxxxxxxxx')}" ${f.required ? 'required' : ''}>`;
+    } else if (f.type === 'date') {
+      const isBirth = /birth|ميلاد/i.test(f.id + ' ' + f.label);
+      const maxY = isBirth ? 2020 : 2028;
+      const minY = isBirth ? 1940 : 1990;
+      const days = Array.from({ length: 31 }, (_, i) => { const d = String(i + 1).padStart(2, '0'); return `<option value="${d}">${i + 1}</option>`; }).join('');
+      const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+        .map((m, i) => `<option value="${String(i + 1).padStart(2, '0')}">${i + 1} - ${m}</option>`).join('');
+      let years = '';
+      for (let y = maxY; y >= minY; y--) years += `<option value="${y}">${y}</option>`;
+      control = `
+        <input type="hidden" id="f-${f.id}" value="" ${f.required ? 'required' : ''}>
+        <div style="display:grid;grid-template-columns:1fr 1.35fr 1.15fr;gap:7px;">
+          <select id="fd-${f.id}" class="num" aria-label="اليوم" onchange="syncDateSelect('${f.id}')"><option value="">اليوم</option>${days}</select>
+          <select id="fm-${f.id}" aria-label="الشهر" onchange="syncDateSelect('${f.id}')"><option value="">الشهر</option>${months}</select>
+          <select id="fy-${f.id}" class="num" aria-label="السنة" onchange="syncDateSelect('${f.id}')"><option value="">السنة</option>${years}</select>
+        </div>`;
     } else {
       control = `<input type="${f.type || 'text'}" id="f-${f.id}" placeholder="${esc(f.placeholder || '')}" ${f.required ? 'required' : ''}>`;
     }
@@ -425,6 +441,16 @@
       <span class="field-err" id="err-${f.id}">هذا الحقل إلزامي</span>
     </div>`;
   }
+
+  window.syncDateSelect = function (id) {
+    const d = document.getElementById('fd-' + id)?.value || '';
+    const m = document.getElementById('fm-' + id)?.value || '';
+    const y = document.getElementById('fy-' + id)?.value || '';
+    const hid = document.getElementById('f-' + id);
+    if (hid) hid.value = (y && m && d) ? `${y}-${m}-${d}` : '';
+    const wrap = document.getElementById('wrap-' + id);
+    if (wrap && hid?.value) wrap.classList.remove('invalid');
+  };
 
   window.openServiceModal = function (serviceId) {
     const s = SERVICES.find(x => x.id === serviceId);
