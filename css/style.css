@@ -177,6 +177,11 @@ body {
   display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px;
   scroll-behavior: smooth;
 }
+@media (max-width: 640px) {
+  .brand-sub { display: none; }
+  .topbar-inner { gap: 8px; padding: 8px 0; }
+  .cat-tabs { flex-wrap: wrap; overflow-x: visible; }
+}
 .cat-tab {
   white-space: nowrap; display: inline-flex; align-items: center; gap: 7px;
   padding: 9px 15px; border-radius: 6px; border: 1px solid var(--border);
