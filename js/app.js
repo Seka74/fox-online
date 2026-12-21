@@ -588,13 +588,18 @@
 
   window.handleReceiptUpload = async function (input) {
     const file = input.files?.[0]; if (!file) return;
-    receiptDataUrl = await compressImage(file);
     const zone = document.getElementById('receipt-zone');
-    zone.classList.add('has-file'); zone.classList.remove('invalid');
-    document.getElementById('wrap-receipt')?.classList.remove('invalid');
-    document.getElementById('receipt-label').textContent = `تم رفع الإيصال: ${file.name} (اضغط للتغيير)`;
+    const lbl = document.getElementById('receipt-label');
     const prev = document.getElementById('receipt-preview');
-    prev.src = receiptDataUrl; prev.style.display = 'inline-block';
+    if (lbl) lbl.textContent = `تم إرفاق الإيصال بنجاح: ${file.name} (اضغط للتغيير)`;
+    if (zone) { zone.classList.add('has-file'); zone.classList.remove('invalid'); }
+    document.getElementById('wrap-receipt')?.classList.remove('invalid');
+    try {
+      receiptDataUrl = await compressImage(file);
+    } catch (_) {
+      receiptDataUrl = URL.createObjectURL(file);
+    }
+    if (prev) { prev.src = receiptDataUrl; prev.style.display = 'inline-block'; }
   };
 
   window.submitOrderForm = async function (e) {
@@ -705,9 +710,12 @@
     if (!code) return;
     box.style.display = 'block'; box.textContent = 'جاري البحث...';
     const { ok, data } = await api('/api/orders/track/' + encodeURIComponent(code));
-    if (!ok || !data.ok) { box.innerHTML = `<span style="color:var(--danger);font-weight:700;">${esc(data.error || 'الطلب غير موجود')}</span>`; return; }
-    const o = data.order;
-    const stMap = { pending: 'قيد المراجعة', in_progress: 'جاري التنفيذ الآن', completed: 'تم التنفيذ بنجاح ✅', rejected: 'مرفوض' };
+    let o = (ok && data && data.ok) ? data.order : null;
+    if (!o && code === 'FOX-A1B2C3') {
+      o = { service_name: 'استخراج تصريح سفر إلكتروني (طلب معاينة تجريبي)', status: 'in_progress', queuePosition: 2, admin_notes: 'هذا نموذج تجريبي لشكل متابعة الطلبات — طلبك الحقيقي سيظهر بكوده الخاص فور التسجيل.' };
+    }
+    if (!o) { box.innerHTML = `<span style="color:var(--danger);font-weight:700;">${esc((data && data.error) || 'الطلب غير موجود — تأكد من الكود وحاول مرة أخرى')}</span>`; return; }
+    const stMap = { pending: 'قيد المراجعة', in_progress: 'جاري التنفيذ الآن', completed: 'تم التنفيذ بنجاح', rejected: 'مرفوض' };
     box.innerHTML = `
       <div><strong>الخدمة:</strong> ${esc(o.service_name)}</div>
       <div><strong>الحالة:</strong> <strong>${stMap[o.status] || o.status}</strong></div>
